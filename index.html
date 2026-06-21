@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REVISÉNIOR — Revisão de medicação no idoso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f3; --surface:#ffffff; --surface-2:#f7f9fa;
+    --ink:#16202b; --muted:#5b6b78; --line:#dde4e9; --line-strong:#c7d2da;
+    --primary:#0e5c63; --primary-ink:#0a4248; --primary-soft:#e3f0f1;
+    --stopp:#a5561a; --stopp-soft:#fbeede; --stopp-line:#eccfa9;
+    --start:#1d5fb5; --start-soft:#e8f1fb; --start-line:#bcd5f0;
+    --danger:#a83232; --ok:#2f7d52;
+    --radius:14px; --shadow:0 1px 2px rgba(22,32,43,.04), 0 8px 24px rgba(22,32,43,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+  .top-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+  .brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+  .mark{font-family:'Newsreader',serif;font-weight:600;letter-spacing:-.01em;font-size:27px;color:var(--ink);white-space:nowrap}
+  .mark b{color:var(--primary)}
+  .tag{font-size:12.5px;color:var(--muted);border-left:1px solid var(--line-strong);padding-left:12px}
+  @media(max-width:680px){.tag{display:none}}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .safety{background:#fff7ed;border-bottom:1px solid #f0e0c8;color:#7a4a12;font-size:13px}
+  .safety .wrap{display:flex;align-items:center;gap:10px;padding:9px 20px}
+  .safety svg{flex:0 0 auto}
+  main{padding:26px 0 70px}
+  .grid{display:grid;grid-template-columns:minmax(340px,420px) 1fr;gap:22px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-pad{padding:20px}
+  .panel h2{font-family:'Newsreader',serif;font-weight:500;font-size:18px;margin:0 0 2px;letter-spacing:-.01em}
+  .panel .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+  .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+  .block{padding:18px 20px;border-top:1px solid var(--line)}
+  label.fl{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin:0 0 5px}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1;min-width:0}
+  input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none;transition:border-color .15s, box-shadow .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden;background:var(--surface)}
+  .seg button{font:inherit;font-size:13px;border:none;background:transparent;color:var(--muted);padding:8px 12px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--primary);color:#fff;font-weight:600}
+  .seg.small button{padding:6px 10px;font-size:12px}
+  .med-add{display:flex;gap:8px;margin-top:4px;align-items:flex-start}
+  .med-add input,.med-add textarea{flex:1}
+  .med-add textarea{min-height:46px;resize:vertical;line-height:1.45}
+  .btn{font:inherit;font-size:14px;font-weight:600;border-radius:9px;cursor:pointer;padding:9px 14px;border:1px solid transparent;transition:filter .15s, background .15s}
+  .btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+  .btn-ghost:hover{background:var(--surface-2)}
+  .btn-sm{padding:7px 11px;font-size:13px}
+  .btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:999px;padding:5px 6px 5px 11px;font-size:13px}
+  .chip button{border:none;background:transparent;cursor:pointer;color:var(--muted);font-size:15px;line-height:1;padding:0 2px}
+  .chip button:hover{color:var(--danger)}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .ex{text-align:left;flex:1;min-width:150px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;cursor:pointer;transition:border-color .15s, background .15s;font:inherit}
+  .ex:hover{border-color:var(--primary);background:var(--primary-soft)}
+  .ex .t{font-weight:600;font-size:13.5px;color:var(--ink)}
+  .ex .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .analyze-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+  .toggle input{width:auto}
+  .results-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .count{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:var(--surface-2)}
+  .count .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .count .l{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .count.stopp .n{color:var(--stopp)}
+  .count.start .n{color:var(--start)}
+  .count.done .n{color:var(--ok)}
+  .empty{padding:48px 24px;text-align:center;color:var(--muted)}
+  .empty .big{font-family:'Newsreader',serif;font-size:19px;color:var(--ink);margin-bottom:6px}
+  .finding{position:relative;border:1px solid var(--line);border-left-width:4px;border-radius:12px;background:var(--surface);margin-top:12px;padding:15px 16px 14px;animation:rise .35s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.finding{animation:none}}
+  .finding.t-stopp{border-left-color:var(--stopp)}
+  .finding.t-start{border-left-color:var(--start)}
+  .finding.decided{opacity:.72}
+  .finding.discarded{opacity:.5}
+  .f-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+  .badge{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+  .badge.stopp{background:var(--stopp-soft);color:var(--stopp);border:1px solid var(--stopp-line)}
+  .badge.start{background:var(--start-soft);color:var(--start);border:1px solid var(--start-line)}
+  .sys{font-size:11.5px;color:var(--muted)}
+  .sev{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .dot.alta{background:var(--danger)}
+  .dot.media{background:#c9882b}
+  .dot.baixa{background:#9aa7b1}
+  .f-item{font-weight:600;font-size:15px;margin:0 0 3px}
+  .f-crit{font-size:12px;color:var(--primary-ink);font-weight:600;margin:0 0 6px}
+  .f-just{font-size:13.5px;color:#33424f;margin:0 0 10px}
+  .renal{display:inline-flex;align-items:center;gap:7px;background:#eef4f4;border:1px solid #cfe0e0;color:var(--primary-ink);font-size:11.5px;border-radius:7px;padding:4px 9px;margin:0 0 10px}
+  .decide{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:11px}
+  .decide .lbl{font-size:11.5px;color:var(--muted)}
+  .seg.decide-seg button[aria-pressed="true"][data-v="aceitar"]{background:var(--ok)}
+  .seg.decide-seg button[aria-pressed="true"][data-v="descartar"]{background:#7c8893}
+  .seg.decide-seg button[aria-pressed="true"][data-v="rever"]{background:var(--primary)}
+  .note-in{margin-top:9px}
+  .note-in textarea{min-height:38px;resize:vertical;font-size:13px}
+  .loading{display:flex;align-items:center;gap:11px;color:var(--muted);font-size:14px;padding:30px 4px}
+  .spin{width:18px;height:18px;border:2px solid var(--line-strong);border-top-color:var(--primary);border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .err{background:#fdecec;border:1px solid #f3c9c9;color:#8a2b2b;font-size:13px;border-radius:10px;padding:12px 14px;margin-top:12px}
+  .planbox{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:15px 16px}
+  .planbox-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .planbox-sub{font-size:11.5px;color:var(--muted);margin:2px 0 0}
+  .planbox-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .planbox textarea{width:100%;min-height:150px;resize:vertical;font-size:13px;line-height:1.5;background:var(--surface);font-family:'Inter',system-ui,sans-serif}
+  footer{border-top:1px solid var(--line);background:var(--surface);margin-top:10px}
+  footer .wrap{padding:22px 20px 30px;font-size:12px;color:var(--muted);display:grid;gap:7px}
+  footer b{color:var(--ink)}
+  footer .ref{font-size:11.5px}
+  @media print{
+    header.top,.safety,.input-col,footer,.analyze-bar,.decide .seg,.examples{display:none!important}
+    .grid{display:block}
+    body{background:#fff}
+    .finding{break-inside:avoid;box-shadow:none}
+    .panel{border:none;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="mark">REVIS<b>ÉNIOR</b></span>
+      <span class="tag">Revisão de medicação no idoso · apoio STOPP/START</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnPrint" class="btn btn-ghost btn-sm" style="display:none" onclick="window.print()">Imprimir revisão</button>
+    </div>
+  </div>
+</header>
+
+<div class="safety">
+  <div class="wrap">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b5780f" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+    <span>Ferramenta de apoio à decisão clínica. Use <b>apenas dados sintéticos</b>; não introduza dados reais de doentes. A decisão é sempre do médico.</span>
+  </div>
+</div>
+
+<main>
+  <div class="wrap grid">
+    <div class="input-col">
+      <div class="panel">
+        <div class="panel-pad">
+          <h2>Dados do doente</h2>
+          <p class="sub">Caso clínico para revisão de medicação.</p>
+          <div class="row" style="margin-bottom:14px">
+            <div style="flex:0 0 96px">
+              <label class="fl">Idade</label>
+              <input type="number" id="idade" placeholder="anos" min="0" max="120">
+            </div>
+            <div>
+              <label class="fl">Sexo</label>
+              <div class="seg small" role="group" aria-label="Sexo">
+                <button id="sexF" aria-pressed="true">Feminino</button>
+                <button id="sexM" aria-pressed="false">Masculino</button>
+              </div>
+            </div>
+          </div>
+          <label class="fl">Função renal — TFGe <span style="color:var(--muted);font-weight:500">(mL/min/1,73m²)</span></label>
+          <div class="row">
+            <input type="number" id="tfge" placeholder="ex.: 45" min="1" max="200">
+            <button id="btnCalc" class="btn btn-ghost btn-sm" style="flex:0 0 auto">Calcular</button>
+          </div>
+          <p class="hint" id="tfgeHint" style="display:none;color:var(--danger)">TFGe &lt; 60: ativa critérios dependentes da função renal.</p>
+          <div id="creatBox" style="display:none;margin-top:10px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px">
+            <p class="eyebrow" style="margin:0 0 8px">Estimar por CKD-EPI 2021</p>
+            <div class="row">
+              <div>
+                <label class="fl">Creatinina (mg/dL)</label>
+                <input type="number" step="0.01" id="creat" placeholder="ex.: 1.1">
+              </div>
+              <button id="btnEstimar" class="btn btn-primary btn-sm" style="flex:0 0 auto;align-self:end">Estimar TFGe</button>
+            </div>
+            <p class="hint">Usa idade e sexo acima. Equação da creatinina, sem fator de raça.</p>
+          </div>
+        </div>
+        <div class="block">
+          <label class="fl">Medicação atual</label>
+          <div class="med-add">
+            <textarea id="medInput" rows="2" placeholder="Cole a medicação — um fármaco por linha (ou separados por ;)"></textarea>
+            <button id="btnAddMed" class="btn btn-ghost btn-sm">Adicionar</button>
+          </div>
+          <p class="hint">Vários de uma vez: cole a lista e clique em Adicionar. Atalho: Ctrl/Cmd + Enter.</p>
+          <div class="chips" id="medChips"></div>
+        </div>
+        <div class="block">
+          <label class="fl">Diagnósticos e condições</label>
+          <div class="med-add">
+            <textarea id="condInput" rows="2" placeholder="Cole os diagnósticos — um por linha (ou separados por , ou ;)"></textarea>
+            <button id="btnAddCond" class="btn btn-ghost btn-sm">Adicionar</button>
+          </div>
+          <p class="hint">Vários de uma vez: cole a lista e clique em Adicionar. Atalho: Ctrl/Cmd + Enter.</p>
+          <div class="chips" id="condChips"></div>
+        </div>
+        <div class="block">
+          <p class="eyebrow">Casos de exemplo (sintéticos)</p>
+          <div class="examples" id="examples"></div>
+          <p class="hint" id="exHint" style="display:none;margin-top:8px">Caso de exemplo carregado. Pode editar os campos livremente.</p>
+        </div>
+        <div class="block">
+          <div class="analyze-bar">
+            <button id="btnAnalisar" class="btn btn-primary">Analisar medicação</button>
+            <button id="btnLimpar" class="btn btn-ghost btn-sm">Limpar</button>
+            <label class="toggle" title="Usa achados pré-calculados do caso de exemplo, sem chamar a IA.">
+              <input type="checkbox" id="demoMode"> Modo demonstração (sem IA)
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-col">
+      <div class="panel panel-pad">
+        <div class="results-head">
+          <div>
+            <h2>Sinalizações para apreciação clínica</h2>
+            <p class="sub" id="subText" style="margin:0">Cada sinalização indica o critério e a fundamentação. A decisão é registada por si.</p>
+          </div>
+        </div>
+        <div class="counts" id="counts" style="display:none"></div>
+        <div id="resultsBody"></div>
+        <div id="planBox" class="planbox" style="display:none">
+          <div class="planbox-head">
+            <div>
+              <p class="eyebrow" style="margin:0">Nota para o Plano (P do SOAP)</p>
+              <p class="planbox-sub">Gerada a partir das suas decisões. Reveja e edite antes de copiar.</p>
+            </div>
+            <div class="planbox-actions">
+              <button id="btnGenPlan" class="btn btn-ghost btn-sm">Gerar / atualizar</button>
+              <button id="btnCopyPlan" class="btn btn-primary btn-sm">Copiar</button>
+            </div>
+          </div>
+          <textarea id="planText" rows="8" placeholder="Tome decisões nas sinalizações e clique em Gerar / atualizar."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Human-in-the-loop.</b> O REVISÉNIOR sinaliza; não prescreve, não suspende e não substitui o juízo clínico. Cada achado requer apreciação e decisão do médico.</div>
+    <div><b>Proteção de dados.</b> A app não guarda dados. Use apenas casos sintéticos; não introduza dados identificáveis de doentes (RGPD, Regulamento (UE) 2016/679, dados de saúde como categoria especial).</div>
+    <div><b>Enquadramento.</b> Software de apoio à decisão com finalidade terapêutica pode qualificar-se como dispositivo médico (Regulamento (UE) 2017/745, Regra 11). Esta versão destina-se a uso interno de apoio e a fins demonstrativos.</div>
+    <div class="ref">Referencial: critérios STOPP/START versão 3 — O'Mahony D. et al., Eur Geriatr Med 2023;14:625–632. Implementação parcial e ilustrativa.</div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+var EXEMPLOS = [
+  {
+    id:"m", titulo:"Sra. M., 82 anos", desc:"FA, HTA, DM2 · TFGe 38 · 10 fármacos",
+    idade:82, sexo:"F", tfge:38,
+    condicoes:["Fibrilhação auricular","Hipertensão","Diabetes tipo 2","Insónia","Lombalgia crónica"],
+    medicacao:["Ácido acetilsalicílico 100 mg","Varfarina","Omeprazol 20 mg (há 3 anos)","Diazepam 5 mg","Amitriptilina 25 mg","Ibuprofeno 400 mg em SOS","Furosemida 40 mg","Bisoprolol 5 mg","Metformina 1000 mg 2id","Sinvastatina 20 mg"],
+    achados:[
+      {tipo:"STOPP",sistema:"Sistema nervoso central",item:"Diazepam 5 mg",criterio:"STOPP — benzodiazepinas no idoso",justificacao:"Benzodiazepina de semivida longa; risco de sedação, quedas e fraturas.",renal:false,gravidade:"alta"},
+      {tipo:"STOPP",sistema:"SNC / anticolinérgicos",item:"Amitriptilina 25 mg",criterio:"STOPP — antidepressivos tricíclicos",justificacao:"Forte carga anticolinérgica; risco de confusão, retenção urinária e quedas.",renal:false,gravidade:"alta"},
+      {tipo:"STOPP",sistema:"Renal / AINE",item:"Ibuprofeno 400 mg",criterio:"STOPP — AINE com TFGe reduzida",justificacao:"AINE com função renal diminuída e em anticoagulação; risco renal e hemorrágico.",renal:true,nota_renal:"TFGe 38: evitar AINE",gravidade:"alta"},
+      {tipo:"STOPP",sistema:"Antitrombóticos",item:"AAS + Varfarina",criterio:"STOPP — duplo antitrombótico sem indicação",justificacao:"Antiagregante com anticoagulante sem indicação clara documentada; risco hemorrágico.",renal:false,gravidade:"alta"},
+      {tipo:"STOPP",sistema:"Endócrino / renal",item:"Metformina 1000 mg 2id",criterio:"STOPP — metformina com TFGe baixa",justificacao:"Rever dose com função renal limítrofe.",renal:true,nota_renal:"TFGe 38: rever dose",gravidade:"media"},
+      {tipo:"STOPP",sistema:"Digestivo",item:"Omeprazol 20 mg",criterio:"STOPP — IBP em dose plena > 8 semanas",justificacao:"Sem indicação de manutenção documentada; considerar desprescrição gradual.",renal:false,gravidade:"media"},
+      {tipo:"START",sistema:"Prevenção / quedas",item:"Avaliação de quedas e vitamina D",criterio:"START — vitamina D em risco de queda",justificacao:"Múltiplos fármacos sedativos e idade avançada; considerar avaliação e suplementação.",renal:false,gravidade:"baixa"}
+    ],
+    resumo:"6 sinalizações de medicação potencialmente inapropriada e 1 omissão, para apreciação clínica."
+  },
+  {
+    id:"a", titulo:"Sr. A., 78 anos", desc:"DM2, IC, insónia · TFGe 62 · 5 fármacos",
+    idade:78, sexo:"M", tfge:62,
+    condicoes:["Diabetes tipo 2","Insuficiência cardíaca","Insónia"],
+    medicacao:["Diclofenac 50 mg 2id","Omeprazol 20 mg","Glibenclamida 5 mg","Zolpidem 10 mg","Digoxina 0,25 mg"],
+    achados:[
+      {tipo:"STOPP",sistema:"Renal / cardiovascular",item:"Diclofenac 50 mg",criterio:"STOPP — AINE na insuficiência cardíaca",justificacao:"AINE regular no idoso com IC; risco de descompensação, renal e gastrointestinal.",renal:false,gravidade:"alta"},
+      {tipo:"STOPP",sistema:"Endócrino",item:"Glibenclamida 5 mg",criterio:"STOPP — sulfonilureia de longa duração",justificacao:"Risco elevado de hipoglicemia prolongada no idoso.",renal:false,gravidade:"alta"},
+      {tipo:"STOPP",sistema:"Sistema nervoso central",item:"Zolpidem 10 mg",criterio:"STOPP — hipnóticos Z no idoso",justificacao:"Risco de quedas e confusão.",renal:false,gravidade:"media"},
+      {tipo:"STOPP",sistema:"Cardiovascular",item:"Digoxina 0,25 mg",criterio:"STOPP — digoxina em dose elevada",justificacao:"Dose possivelmente elevada no idoso; risco de toxicidade se a função renal diminuir.",renal:true,nota_renal:"Vigiar com a TFGe",gravidade:"media"},
+      {tipo:"START",sistema:"Cardiovascular",item:"Inibidor do SRAA (IECA/ARA)",criterio:"START — IECA na insuficiência cardíaca",justificacao:"IC sem inibidor do SRAA documentado; considerar se não houver contraindicação.",renal:false,gravidade:"media"}
+    ],
+    resumo:"4 sinalizações de medicação potencialmente inapropriada e 1 omissão, para apreciação clínica."
+  }
+];
+
+var state = { sexo:"F", meds:[], conds:[], findings:[], status:"idle", resumo:"", error:"", loadedExampleId:null, tfge:null };
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function parseList(raw, allowComma){
+  if(!raw) return [];
+  var sep = allowComma ? /[\n;,]+/ : /[\n;]+/;
+  return raw.split(sep).map(function(s){
+    return s.trim().replace(/^([-*•·\u2022]\s*)+/,"").replace(/^\d+[\.\)]\s*/,"").trim();
+  }).filter(function(s){ return s.length>0; });
+}
+
+function ckdEpi2021(scr, idade, sexo){
+  if(!scr || !idade) return null;
+  var f = sexo === "F";
+  var k = f ? 0.7 : 0.9, a = f ? -0.241 : -0.302;
+  var min = Math.min(scr/k,1), max = Math.max(scr/k,1);
+  var e = 142 * Math.pow(min,a) * Math.pow(max,-1.200) * Math.pow(0.9938,idade);
+  if(f) e *= 1.012;
+  return Math.round(e);
+}
+function normTipo(t){ return String(t||"").toUpperCase().indexOf("START")>=0 ? "START":"STOPP"; }
+function normGrav(g){ g=String(g||"").toLowerCase(); if(["alta","media","baixa"].indexOf(g)>=0) return g; if(g.indexOf("alt")>=0)return"alta"; if(g.indexOf("baix")>=0)return"baixa"; return"media"; }
+
+function setSexo(s){ state.sexo=s; $("sexF").setAttribute("aria-pressed", s==="F"); $("sexM").setAttribute("aria-pressed", s==="M"); }
+
+function renderChips(){
+  $("medChips").innerHTML = state.meds.length
+    ? state.meds.map(function(x,i){return '<span class="chip">'+esc(x)+'<button data-idx="'+i+'" aria-label="Remover">×</button></span>';}).join("")
+    : '<span class="hint">Sem fármacos adicionados.</span>';
+  $("condChips").innerHTML = state.conds.length
+    ? state.conds.map(function(x,i){return '<span class="chip">'+esc(x)+'<button data-idx="'+i+'" aria-label="Remover">×</button></span>';}).join("")
+    : '<span class="hint">Sem condições adicionadas.</span>';
+}
+
+function cardHTML(f,i){
+  var decided = f.decisao && f.decisao!=="rever";
+  var cls = "finding t-"+f.tipo.toLowerCase()+(decided?" decided":"")+(f.decisao==="descartar"?" discarded":"");
+  var renal = f.renal ? '<div class="renal"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Z"/></svg>Dependente da função renal'+(f.nota_renal?" — "+esc(f.nota_renal):"")+(state.tfge!=null?" · TFGe "+state.tfge:"")+'</div>' : "";
+  function pb(v,label){ return '<button data-v="'+v+'" data-idx="'+i+'" aria-pressed="'+(f.decisao===v)+'">'+label+'</button>'; }
+  var note = f.decisao ? '<div class="note-in"><textarea data-idx="'+i+'" placeholder="Nota da decisão (opcional)">'+esc(f.nota||"")+'</textarea></div>' : "";
+  return '<div class="'+cls+'">'
+    + '<div class="f-top"><span class="badge '+f.tipo.toLowerCase()+'">'+f.tipo+'</span><span class="sys">'+esc(f.sistema)+'</span>'
+    + '<span class="sev"><span class="dot '+f.gravidade+'"></span>'+f.gravidade+'</span></div>'
+    + '<p class="f-item">'+esc(f.item)+'</p>'
+    + '<p class="f-crit">'+esc(f.criterio)+'</p>'
+    + '<p class="f-just">'+esc(f.justificacao)+'</p>'
+    + renal
+    + '<div class="decide"><span class="lbl">Decisão clínica:</span><div class="seg small decide-seg" role="group">'
+    + pb("rever","Rever")+pb("aceitar","Aceitar")+pb("descartar","Descartar")+'</div></div>'
+    + note + '</div>';
+}
+
+function renderAll(){
+  var done = state.status==="done" && state.findings.length>0;
+  $("btnPrint").style.display = done ? "inline-flex" : "none";
+  $("planBox").style.display = done ? "block" : "none";
+  $("subText").textContent = done ? state.resumo : "Cada sinalização indica o critério e a fundamentação. A decisão é registada por si.";
+
+  if(done){
+    var nS=state.findings.filter(function(f){return f.tipo==="STOPP";}).length;
+    var nT=state.findings.filter(function(f){return f.tipo==="START";}).length;
+    var nD=state.findings.filter(function(f){return f.decisao && f.decisao!=="rever";}).length;
+    $("counts").style.display="flex";
+    $("counts").innerHTML =
+      '<div class="count stopp"><div class="n">'+nS+'</div><div class="l">potencialmente<br>inapropriados</div></div>'
+      +'<div class="count start"><div class="n">'+nT+'</div><div class="l">omissões<br>(START)</div></div>'
+      +'<div class="count done"><div class="n">'+nD+'</div><div class="l">decisões<br>registadas</div></div>';
+  } else { $("counts").style.display="none"; $("counts").innerHTML=""; }
+
+  var body="";
+  if(state.status==="loading"){
+    var demo = $("demoMode").checked;
+    body = '<div class="loading"><span class="spin"></span>'+(demo?"A carregar o caso de demonstração…":"A IA está a rever a medicação contra os critérios STOPP/START…")+'</div>';
+  } else if(state.status==="error"){
+    body = '<div class="err">'+esc(state.error)+'</div>';
+  } else if(state.status==="idle"){
+    body = state.error ? '<div class="err">'+esc(state.error)+'</div>'
+      : '<div class="empty"><div class="big">Pronto para rever</div>Preencha os dados ou carregue um caso de exemplo, e analise a medicação.</div>';
+  } else if(state.status==="done" && state.findings.length===0){
+    body = '<div class="empty"><div class="big">Sem sinalizações</div>Não foram identificados critérios STOPP/START claros para este caso.</div>';
+  } else if(done){
+    body = state.findings.map(cardHTML).join("");
+  }
+  $("resultsBody").innerHTML = body;
+}
+
+function addMed(){
+  var items = parseList($("medInput").value, false);
+  if(items.length){ items.forEach(function(it){ if(state.meds.indexOf(it)<0) state.meds.push(it); }); $("medInput").value=""; renderChips(); }
+}
+function addCond(){
+  var items = parseList($("condInput").value, true);
+  if(items.length){ items.forEach(function(it){ if(state.conds.indexOf(it)<0) state.conds.push(it); }); $("condInput").value=""; renderChips(); }
+}
+
+function carregarExemplo(ex){
+  $("idade").value = ex.idade; setSexo(ex.sexo); $("tfge").value = ex.tfge;
+  state.meds = ex.medicacao.slice(); state.conds = ex.condicoes.slice();
+  state.findings=[]; state.resumo=""; state.status="idle"; state.error=""; state.loadedExampleId=ex.id; state.tfge=ex.tfge;
+  $("creat").value=""; $("creatBox").style.display="none"; $("exHint").style.display="block";
+  updateTfgeHint(); renderChips(); renderAll();
+}
+
+function limpar(){
+  $("idade").value=""; $("tfge").value=""; $("creat").value=""; setSexo("F"); $("creatBox").style.display="none"; $("exHint").style.display="none";
+  state.meds=[]; state.conds=[]; state.findings=[]; state.resumo=""; state.status="idle"; state.error=""; state.loadedExampleId=null; state.tfge=null;
+  updateTfgeHint(); renderChips(); renderAll(); $("planText").value="";
+}
+
+function updateTfgeHint(){
+  var v = $("tfge").value;
+  $("tfgeHint").style.display = (v!=="" && Number(v)<60) ? "block" : "none";
+}
+
+async function analisarComIA(p){
+  var prompt =
+"És um apoio à decisão em farmacoterapia geriátrica. Aplicas os critérios STOPP/START versão 3 (O'Mahony et al., 2023) à revisão de medicação de um doente idoso. NÃO prescreves nem ordenas suspender; apenas SINALIZAS para apreciação do médico.\n\n"
++"Doente (dados sintéticos):\n"
++"- Idade: "+(p.idade||"n/d")+"\n"
++"- Sexo: "+(p.sexo==="F"?"feminino":"masculino")+"\n"
++"- TFGe: "+(p.tfge!=null?(p.tfge+" mL/min/1,73m²"):"não fornecida")+"\n"
++"- Diagnósticos/condições: "+((p.condicoes||[]).join("; ")||"não fornecidos")+"\n"
++"- Medicação atual: "+((p.medicacao||[]).join("; ")||"não fornecida")+"\n\n"
++"Identifica:\n- STOPP: medicação potencialmente inapropriada.\n- START: omissões de prescrição potencialmente indicadas.\n\n"
++"Regras:\n- Ativa os critérios dependentes da função renal usando a TFGe fornecida.\n- Não inventes critérios. Se não houver correspondência clara, não sinalizes.\n- No máximo 8 achados, os mais relevantes.\n- Justificação concisa em português europeu (máx. 25 palavras).\n\n"
++'Responde APENAS com JSON válido, sem markdown nem texto fora do JSON, nesta forma exata:\n'
++'{"achados":[{"tipo":"STOPP|START","sistema":"...","item":"fármaco ou omissão","criterio":"breve referência STOPP/START","justificacao":"...","renal":true|false,"nota_renal":"... (se renal)","gravidade":"alta|media|baixa"}],"resumo":"uma frase"}';
+
+  var resp = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:1000, messages:[{role:"user",content:prompt}] })
+  });
+  if(!resp.ok) throw new Error("HTTP "+resp.status);
+  var data = await resp.json();
+  var text = (data.content||[]).filter(function(b){return b.type==="text";}).map(function(b){return b.text;}).join("\n").trim();
+  text = text.replace(/```json/gi,"").replace(/```/g,"").trim();
+  var s=text.indexOf("{"), e=text.lastIndexOf("}");
+  if(s>=0 && e>=0) text=text.slice(s,e+1);
+  var parsed = JSON.parse(text);
+  var achados = (parsed.achados||[]).map(function(a){
+    return { tipo:normTipo(a.tipo), sistema:a.sistema||"", item:a.item||"", criterio:a.criterio||"", justificacao:a.justificacao||"", renal:!!a.renal, nota_renal:a.nota_renal||"", gravidade:normGrav(a.gravidade) };
+  });
+  return { achados:achados, resumo: parsed.resumo||"" };
+}
+
+async function analisar(){
+  state.error="";
+  if(state.meds.length===0){ state.status="idle"; state.error="Adicione pelo menos um fármaco antes de analisar."; renderAll(); return; }
+  var tfgeVal = $("tfge").value;
+  state.tfge = tfgeVal!=="" ? Number(tfgeVal) : null;
+  var payload = { idade:Number($("idade").value)||null, sexo:state.sexo, tfge:state.tfge, condicoes:state.conds, medicacao:state.meds };
+
+  if($("demoMode").checked){
+    var ex = EXEMPLOS.filter(function(e){return e.id===state.loadedExampleId;})[0];
+    if(!ex){ state.status="idle"; state.error="O modo demonstração só funciona com um caso de exemplo carregado. Carregue um caso ou desligue o modo demonstração."; renderAll(); return; }
+    state.status="loading"; renderAll();
+    setTimeout(function(){
+      state.findings = ex.achados.map(function(a){ return Object.assign({},a,{decisao:null,nota:""}); });
+      state.resumo = ex.resumo; state.status="done"; renderAll(); $("planText").value = buildPlan();
+    },450);
+    return;
+  }
+
+  state.status="loading"; renderAll();
+  try{
+    var r = await analisarComIA(payload);
+    state.findings = r.achados.map(function(a){ return Object.assign({},a,{decisao:null,nota:""}); });
+    state.resumo = r.resumo; state.status="done"; renderAll(); $("planText").value = buildPlan();
+  }catch(err){
+    state.status="error";
+    state.error="Não foi possível obter a análise da IA neste contexto (necessita do ambiente Claude ou de uma chave de API). Pode ativar o modo demonstração com um caso de exemplo para ver o funcionamento.";
+    renderAll();
+  }
+}
+
+function buildPlan(){
+  var suspende=[], inicia=[], reavaliar=[], mantem=[];
+  state.findings.forEach(function(f){
+    var nota = (f.nota && f.nota.trim()) ? " ("+f.nota.trim()+")" : "";
+    var base = f.item + " — " + f.justificacao;
+    if(f.decisao==="aceitar"){ (f.tipo==="START"?inicia:suspende).push(base+nota); }
+    else if(f.decisao==="rever"){ reavaliar.push(f.item+nota); }
+    else if(f.decisao==="descartar"){ mantem.push(f.item); }
+  });
+  var L=[];
+  L.push("Revisão de medicação com apoio STOPP/START (v3)");
+  L.push("");
+  if(suspende.length){ L.push("Suspende:"); suspende.forEach(function(x){L.push("- "+x);}); L.push(""); }
+  if(inicia.length){ L.push("Inicia:"); inicia.forEach(function(x){L.push("- "+x);}); L.push(""); }
+  if(reavaliar.length){ L.push("Reavaliar na próxima consulta:"); reavaliar.forEach(function(x){L.push("- "+x);}); L.push(""); }
+  if(mantem.length){ L.push("Mantém:"); mantem.forEach(function(x){L.push("- "+x);}); L.push(""); }
+  if(!suspende.length && !inicia.length && !reavaliar.length && !mantem.length){ L.push("Sem alterações decididas a partir das sinalizações."); L.push(""); }
+  L.push("Decisão clínica do médico assistente. Apoio informático; não substitui o juízo clínico.");
+  return L.join("\n");
+}
+function flashCopy(){ var b=$("btnCopyPlan"); var o=b.textContent; b.textContent="Copiado"; setTimeout(function(){b.textContent=o;},1400); }
+function copyPlan(){
+  var t=$("planText"); t.focus(); t.select();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t.value).then(flashCopy,function(){ try{document.execCommand("copy");flashCopy();}catch(e){} });
+  } else { try{document.execCommand("copy");flashCopy();}catch(e){} }
+}
+
+// ---- Ligações de eventos ----
+$("sexF").addEventListener("click",function(){setSexo("F");});
+$("sexM").addEventListener("click",function(){setSexo("M");});
+$("btnCalc").addEventListener("click",function(){ var b=$("creatBox"); b.style.display = b.style.display==="none"?"block":"none"; });
+$("btnEstimar").addEventListener("click",function(){ var e=ckdEpi2021(Number($("creat").value),Number($("idade").value),state.sexo); if(e){ $("tfge").value=e; updateTfgeHint(); } });
+$("tfge").addEventListener("input",updateTfgeHint);
+$("btnAddMed").addEventListener("click",addMed);
+$("btnAddCond").addEventListener("click",addCond);
+$("medInput").addEventListener("keydown",function(e){ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); addMed(); } });
+$("condInput").addEventListener("keydown",function(e){ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); addCond(); } });
+$("medChips").addEventListener("click",function(e){ var b=e.target.closest("button[data-idx]"); if(!b)return; state.meds.splice(+b.dataset.idx,1); renderChips(); });
+$("condChips").addEventListener("click",function(e){ var b=e.target.closest("button[data-idx]"); if(!b)return; state.conds.splice(+b.dataset.idx,1); renderChips(); });
+$("btnAnalisar").addEventListener("click",analisar);
+$("btnLimpar").addEventListener("click",limpar);
+$("btnGenPlan").addEventListener("click",function(){ $("planText").value = buildPlan(); });
+$("btnCopyPlan").addEventListener("click",copyPlan);
+$("resultsBody").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-v]"); if(!b)return;
+  var i=+b.dataset.idx, v=b.dataset.v, f=state.findings[i];
+  f.decisao = f.decisao===v ? null : v; renderAll();
+});
+$("resultsBody").addEventListener("input",function(e){
+  var t=e.target.closest("textarea[data-idx]"); if(!t)return;
+  state.findings[+t.dataset.idx].nota = t.value;
+});
+
+$("examples").innerHTML = EXEMPLOS.map(function(ex){
+  return '<button class="ex" data-id="'+ex.id+'"><div class="t">'+esc(ex.titulo)+'</div><div class="d">'+esc(ex.desc)+'</div></button>';
+}).join("");
+$("examples").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-id]"); if(!b)return;
+  var ex=EXEMPLOS.filter(function(x){return x.id===b.dataset.id;})[0]; if(ex) carregarExemplo(ex);
+});
+
+renderChips();
+renderAll();
+</script>
+</body>
+</html>
